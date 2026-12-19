@@ -8,7 +8,7 @@ import Composer from "@/components/chat/Composer";
 import SuggestedChips from "@/components/chat/SuggestedChips";
 import { askBrain } from "@/lib/server-fns";
 
-export const Route = createFileRoute("/_authed/")({
+export const Route = createFileRoute("/_authed/brain")({
   head: () => ({ meta: [{ title: "Chat · Company Brain" }] }),
   component: ChatScreen,
 });

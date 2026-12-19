@@ -1,12 +1,13 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { AlertCircle, BookOpen, LogOut, MessageSquare, Sparkles } from "lucide-react";
+import { AlertCircle, BookOpen, Inbox, LogOut, MessageSquare, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/AuthContext";
 
 const NAV = [
-  { to: "/", label: "Chat", icon: MessageSquare },
+  { to: "/brain", label: "Chat", icon: MessageSquare },
   { to: "/knowledge", label: "Knowledge", icon: BookOpen },
   { to: "/gaps", label: "Gaps", icon: AlertCircle },
+  { to: "/quotes", label: "Quotes", icon: Inbox },
 ];
 
 export function BrandMark({ className }) {

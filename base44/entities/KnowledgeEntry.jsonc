@@ -36,6 +36,11 @@
       "type": "boolean",
       "title": "Confirm with Neide",
       "default": false
+    },
+    "public_visible": {
+      "type": "boolean",
+      "title": "Show on public website",
+      "default": false
     }
   },
   "required": [

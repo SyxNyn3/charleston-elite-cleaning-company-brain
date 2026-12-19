@@ -25,9 +25,8 @@ export async function requireSignedIn({ context, location }) {
   if (user) return { user };
   // Thrown rather than returned so the children's loaders never run without a user.
   if (error?.type === "user_not_registered") throw new NotRegisteredError(error.message);
-  // A document navigation on purpose: an app served behind the platform login gets the
-  // platform's /login, which reads from_url; the app's own /login page reads returnTo.
-  throw redirect({ to: "/login", search: { returnTo: location.href, from_url: location.href }, reloadDocument: true });
+  // Public visitors land on the branded staff sign-in screen — never on employee content.
+  throw redirect({ to: "/employee-login", search: { returnTo: location.href } });
 }
 
 export function AuthGateError({ error }) {

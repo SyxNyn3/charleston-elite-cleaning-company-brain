@@ -103,3 +103,86 @@ TEAM MEMBER QUESTION: ${data.question}`,
       needsConfirmation: !!matched?.needs_confirmation,
     };
   });
+
+const publicEntry = (entry) => ({ title: entry.title, category: entry.category, content: entry.content });
+
+/**
+ * The public website's only content source: knowledge entries explicitly flagged for it.
+ * Team procedures are never flagged, so they can never reach a visitor.
+ */
+export const getPublicSite = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+  const page = await context
+    .getBase44()
+    .asServiceRole.entities.KnowledgeEntry.filter({ public_visible: true }, { limit: 100 });
+
+  const entries = page?.items ?? [];
+  const inCategory = (category) => entries.filter((entry) => entry.category === category).map(publicEntry);
+
+  return {
+    about: inCategory("Team"),
+    services: inCategory("Services"),
+    area: inCategory("Area"),
+    offers: inCategory("Offers"),
+    booking: inCategory("Booking"),
+  };
+});
+
+const QuoteInput = z.object({
+  name: z.string().trim().min(1).max(80),
+  contact: z.string().trim().min(3).max(120),
+  city: z.string().trim().max(60).optional().default(""),
+  service: z.string().trim().max(80).optional().default(""),
+  home_size: z.string().trim().max(80).optional().default(""),
+  timing: z.string().trim().max(120).optional().default(""),
+  notes: z.string().trim().max(1000).optional().default(""),
+});
+
+/**
+ * Deliberately public: customers never need an account. Input is bounded and the only
+ * effect is creating a new request — nothing existing is read or changed.
+ */
+export const submitQuoteRequest = createServerFn({ method: "POST" })
+  .validator(QuoteInput)
+  .handler(async ({ data, context }) => {
+    await context.getBase44().asServiceRole.entities.QuoteRequest.create({ ...data, status: "New" });
+    return { ok: true };
+  });
+
+const redactRequest = (request) => ({
+  id: request.id,
+  created_date: request.created_date,
+  city: request.city,
+  service: request.service,
+  home_size: request.home_size,
+  timing: request.timing,
+  status: request.status,
+  name: null,
+  contact: null,
+  notes: "",
+});
+
+/** The inbox: the owner sees contact details, everyone else sees the work without them. */
+export const listQuoteRequests = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const isOwner = context.user?.role === "admin";
+    const page = await context
+      .getBase44()
+      .asServiceRole.entities.QuoteRequest.list({ sort: "-created_date", limit: 200 });
+    const requests = page?.items ?? [];
+    return { isOwner, requests: isOwner ? requests : requests.map(redactRequest) };
+  });
+
+/** Only the owner moves a request along its pipeline. */
+export const updateQuoteStatus = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ id: z.string().min(1), status: z.enum(["New", "Contacted", "Booked", "Done"]) }))
+  .handler(async ({ data, context }) => {
+    if (context.user?.role !== "admin") {
+      const error = new Error("Only the owner can move quote requests.");
+      error.status = 403;
+      throw error;
+    }
+    await context.getBase44().asServiceRole.entities.QuoteRequest.update(data.id, { status: data.status });
+    return { ok: true };
+  });

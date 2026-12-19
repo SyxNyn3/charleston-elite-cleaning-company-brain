@@ -15,7 +15,14 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { CATEGORIES } from "@/lib/knowledge";
 
-const EMPTY = { title: "", category: "Services", content: "", keywords: "", needs_confirmation: false };
+const EMPTY = {
+  title: "",
+  category: "Services",
+  content: "",
+  keywords: "",
+  needs_confirmation: false,
+  public_visible: false,
+};
 
 export default function EntryForm({ open, onOpenChange, entry, onSave }) {
   const [values, setValues] = useState(EMPTY);
@@ -31,6 +38,7 @@ export default function EntryForm({ open, onOpenChange, entry, onSave }) {
             content: entry.content ?? "",
             keywords: entry.keywords ?? "",
             needs_confirmation: !!entry.needs_confirmation,
+            public_visible: !!entry.public_visible,
           }
         : EMPTY,
     );
@@ -50,6 +58,7 @@ export default function EntryForm({ open, onOpenChange, entry, onSave }) {
         content: values.content.trim(),
         keywords: values.keywords.trim(),
         needs_confirmation: values.needs_confirmation,
+        public_visible: values.public_visible,
       });
       if (ok !== false) onOpenChange(false);
     } finally {
@@ -128,6 +137,19 @@ export default function EntryForm({ open, onOpenChange, entry, onSave }) {
             <Switch
               checked={values.needs_confirmation}
               onCheckedChange={(checked) => set("needs_confirmation", checked)}
+            />
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-3">
+            <div>
+              <p className="text-[13px] font-semibold text-slate-800">Show on public website</p>
+              <p className="text-[11.5px] text-slate-500">
+                Puts this entry on the customer site. Team procedures stay off.
+              </p>
+            </div>
+            <Switch
+              checked={values.public_visible}
+              onCheckedChange={(checked) => set("public_visible", checked)}
             />
           </div>
 

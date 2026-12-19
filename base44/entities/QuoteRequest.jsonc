@@ -1,0 +1,77 @@
+{
+  "name": "QuoteRequest",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Name"
+    },
+    "contact": {
+      "type": "string",
+      "title": "Phone or email"
+    },
+    "city": {
+      "type": "string",
+      "title": "City"
+    },
+    "service": {
+      "type": "string",
+      "title": "Service wanted"
+    },
+    "home_size": {
+      "type": "string",
+      "title": "Home size or type"
+    },
+    "timing": {
+      "type": "string",
+      "title": "Preferred timing"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "New",
+        "Contacted",
+        "Booked",
+        "Done"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "purple",
+        "green"
+      ],
+      "default": "New"
+    }
+  },
+  "required": [
+    "name",
+    "contact"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
